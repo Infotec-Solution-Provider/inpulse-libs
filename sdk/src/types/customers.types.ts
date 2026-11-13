@@ -293,6 +293,7 @@ export interface CustomerFullDetail {
 	purchases: CustomerPurchaseDetail[];
 	schedules: CustomerScheduleDetail[];
 	metadata: {
+		financialAccess?: { canViewFinancial: boolean; canViewPurchases: boolean };
 		editableTabs: {
 			main: boolean;
 			address: boolean;

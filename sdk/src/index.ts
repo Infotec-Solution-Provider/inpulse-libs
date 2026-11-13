@@ -1,4 +1,8 @@
 export * from "./types";
+export * from "./types/telephony.types";
+export {default as TelephonyClient} from "./telephony.client";
+export {default as TelephonyDirectoryClient} from "./telephony-directory.client";
+export type {TelephonyExtension,TelephonyTransferOption} from "./telephony-directory.client";
 export { default as CustomerCrmClient } from "./customer-crm.client";
 export { default as CrmPurchasesClient } from "./crm-purchases.client";
 export { default as AiClient } from "./ai.client";
