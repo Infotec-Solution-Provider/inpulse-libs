@@ -32,14 +32,14 @@ export type CreateCrmCatalogRequest<K extends CrmCatalogName> = K extends "brand
     ? { UF: string; NOME: string } &
         Partial<Pick<CrmCatalogRecords["states"], "ORDEM" | "FUSOHORARIO">>
     : K extends "medias"
-      ? { CODIGO: number; NOME: string } &
+      ? { CODIGO?: number; NOME: string } &
           Partial<Pick<CrmCatalogRecords["medias"], "PRIORIDADE" | "COD_UNIDADE">>
       : K extends "cities"
-        ? { CODIGO: number; NOME: string } &
+        ? { CODIGO?: number; NOME: string } &
             Partial<
               Pick<CrmCatalogRecords["cities"], "UF" | "ORDEMESTADO" | "ORDEM" | "ORDEMCIDADE">
             >
-        : { CODIGO: number; DESCRICAO: string };
+        : { CODIGO?: number; DESCRICAO: string };
 export interface UpdateCrmCatalogRequest<K extends CrmCatalogName> {
   changes: Partial<CrmCatalogExpected<K>>;
   expected: CrmCatalogExpected<K>;
