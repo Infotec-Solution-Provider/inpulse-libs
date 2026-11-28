@@ -55,6 +55,15 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(release(self.repo, increment, self.head, True), expected)
             self.assertEqual(self.run_git("cat-file", "-t", expected), "tag")
 
+    def test_local_only_release(self):
+        with self.assertRaises(ValueError):
+            release(self.repo, "patch", self.head, True, local_only=True)
+        self.run_git("remote", "remove", "origin")
+        self.assertEqual(release(self.repo, "patch", local_only=True), "v1.0.0")
+        self.assertEqual(release(self.repo, "patch", self.head, True, local_only=True), "v1.0.0")
+        self.assertEqual(release(self.repo, "patch", self.head, True, local_only=True), "v1.0.0")
+        self.assertEqual(self.run_git("cat-file", "-t", "v1.0.0"), "tag")
+
     def test_ref_disagreement(self):
         with self.assertRaises(ValueError):
             release(self.repo, "patch", "0" * 40, True)

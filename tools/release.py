@@ -90,13 +90,15 @@ def choose_version(repo, refs, head, increment):
     return "v%d.%d.%d" % version
 
 
-def release(repo, increment, expect=None, publish=False):
+def release(repo, increment, expect=None, publish=False, local_only=False):
     head = git(repo, "rev-parse", "--verify", "refs/heads/production^{commit}")
     if (publish or expect) and expect != head:
         raise ValueError("Supply the exact production SHA shown in the preview with --expect")
     manifest = verify_manifest(repo, head)
-    refs = remote_refs(repo)
-    if refs.get("refs/heads/production") != head:
+    if local_only and git(repo, "remote"):
+        raise ValueError("Local-only releases require a repository without configured remotes")
+    refs = {} if local_only else remote_refs(repo)
+    if not local_only and refs.get("refs/heads/production") != head:
         raise ValueError("Local and remote production must already point to the verified commit")
     version = choose_version(repo, refs, head, increment)
     ref = f"refs/tags/{version}"
@@ -109,6 +111,8 @@ def release(repo, increment, expect=None, publish=False):
             git(repo, "tag", "-a", version, head, "-m", f"{manifest['service']} {version}")
         if git(repo, "cat-file", "-t", ref) != "tag" or git(repo, "rev-parse", ref + "^{commit}") != head:
             raise ValueError(f"Cannot reuse {version}")
+        if local_only:
+            return version
         git(repo, "-c", "push.followTags=false", "push", "--atomic", "origin",
             head + ":refs/heads/production", ref + ":" + ref)
     after = remote_refs(repo)
@@ -122,10 +126,11 @@ def main():
     parser.add_argument("increment", choices=["major", "minor", "patch"])
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--expect", metavar="FULL_SHA")
-    parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--publish", action="store_true", help="Create the version shown in the preview")
+    parser.add_argument("--local-only", action="store_true", help="Version an explicitly local repository without a remote")
     args = parser.parse_args()
     try:
-        release(args.repo, args.increment, args.expect, args.publish)
+        release(args.repo, args.increment, args.expect, args.publish, args.local_only)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.exit(1, str(exc) + "\n")
 
