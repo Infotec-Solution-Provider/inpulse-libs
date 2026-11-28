@@ -42,6 +42,12 @@ def verify_manifest(repo, head):
             raise ValueError(f"Unverified checks for {name}")
         if not re.fullmatch("[a-f0-9]{64}", evidence["artifactSha256"]):
             raise ValueError(f"Missing artifact digest for {name}")
+    # The checkout builds the primary variant. Other variants are checked out at
+    # their immutable source commits recorded above.
+    primary = manifest.get("primary", components[0]["name"])
+    primary_source = next((c["source"] for c in components if c["name"] == primary), None)
+    if not primary_source or git(repo, "diff", "--name-only", primary_source, head, "--", ".", ":(exclude).release"):
+        raise ValueError("Production contains files outside the verified primary source")
     return manifest
 
 

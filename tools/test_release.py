@@ -62,6 +62,13 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release(self.repo, "patch")
 
+    def test_application_change_invalidates_previous_evidence(self):
+        (self.repo / "app.js").write_text("console.log(1)")
+        self.run_git("add", "app.js")
+        self.advance()
+        with self.assertRaisesRegex(ValueError, "outside the verified"):
+            release(self.repo, "patch")
+
     def test_existing_tag_collision(self):
         release(self.repo, "patch", self.head, True)
         self.run_git("tag", "-f", "v1.0.0", "HEAD~1")
