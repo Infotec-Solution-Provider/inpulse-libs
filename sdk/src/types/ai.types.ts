@@ -174,6 +174,22 @@ export interface AiAgentConfig {
 
 export type AiAgentTriggerType = "MESSAGE_DURING_HOURS" | "RESPONSE_TIMEOUT" | "KEYWORD" | "ALWAYS";
 
+export type AiAgentActivationCondition =
+	| { type: "KEYWORD"; keywords: string[] }
+	| { type: "SCHEDULE"; daysOfWeek: number[]; timezone: string; startTime?: string; endTime?: string }
+	| { type: "CHANNEL"; channelIds: number[] }
+	| { type: "SECTOR"; sectorIds: number[] };
+
+export interface AiAgentActivationRule {
+	operator: "ALL" | "ANY";
+	conditions: AiAgentActivationCondition[];
+}
+
+export interface AiAgentTriggerOptions {
+	channels: { id: number; name: string }[];
+	sectors: { id: number; name: string }[];
+}
+
 export type AiAgentProactiveFrequency = "DAILY" | "WEEKDAYS" | "CUSTOM_DAYS";
 
 export type AiAgentProactiveEntryMessageMode = "AI_TEXT" | "WABA_TEMPLATE";
@@ -255,6 +271,7 @@ export interface AiAgent {
 	createdAt: string;
 	updatedAt: string;
 	triggers: AiAgentTrigger[];
+	activationRules?: AiAgentActivationRule[] | null;
 	audience: AiAgentAudienceDefinition | null;
 	knowledgeEntries: AiAgentKnowledgeEntry[];
 }
@@ -350,6 +367,7 @@ export interface CreateAiAgentInput {
 	escalateToUserId?: number;
 	escalateToUserIds?: number[];
 	triggers?: AiAgentTriggerInput[];
+	activationRules?: AiAgentActivationRule[] | null;
 	knowledgeEntries?: AiAgentKnowledgeEntryInput[];
 	audience?: AiAgentAudienceInput;
 }

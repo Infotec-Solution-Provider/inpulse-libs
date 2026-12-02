@@ -13,6 +13,7 @@ import type {
 	SummarizeChatRequest,
 	SummarizeChatResponse,
 	AiAgent,
+	AiAgentTriggerOptions,
 	AiAgentChatSession,
 	AiAgentActionLog,
 	CreateAiAgentInput,
@@ -162,6 +163,14 @@ export default class AiClient extends ApiClient {
 	async listAgents(token: string): Promise<AiAgent[]> {
 		const { data: res } = await this.ax.get<DataResponse<AiAgent[]>>(
 			"/api/ai/agents",
+			{ headers: this.authHeader(token) },
+		);
+		return res.data;
+	}
+
+	async getAgentTriggerOptions(token: string): Promise<AiAgentTriggerOptions> {
+		const { data: res } = await this.ax.get<DataResponse<AiAgentTriggerOptions>>(
+			"/api/ai/agents/trigger-options",
 			{ headers: this.authHeader(token) },
 		);
 		return res.data;
