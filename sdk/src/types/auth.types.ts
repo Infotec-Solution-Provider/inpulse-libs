@@ -1,6 +1,12 @@
 import { User } from "./user.types";
 
-export interface LoginData {
+export interface AccessInfo {
+	/** Primeiro instante sem acesso em milissegundos desde a época Unix. */
+	accessExpiresAt?: number | null;
+	canChangePassword?: boolean;
+}
+
+export interface LoginData extends AccessInfo {
 	/**
 	 * Token de autenticação.
 	 */
@@ -11,7 +17,7 @@ export interface LoginData {
 	user: User;
 }
 
-export interface SessionData {
+export interface SessionData extends AccessInfo {
 	/**
 	 * ID do usuário.
 	 */
@@ -38,5 +44,6 @@ export interface SessionData {
 export interface UserOnlineSession {
 	data: SessionData;
 	isPaused: boolean;
+	/** Marcadores de presença, sem credenciais de sessão. */
 	onlineTokens: Array<string>;
 }

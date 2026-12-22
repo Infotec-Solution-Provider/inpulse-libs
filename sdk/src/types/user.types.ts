@@ -45,10 +45,12 @@ export interface User {
 	SETOR_NOME: string;
 	/** Senha do usuário */
 	SENHA?: string | null;
-	/** Data de expiração da senha do usuário */
+	/** Data legada de validade. Somente uma decisão confirmada ativa o prazo na web. */
 	EXPIRA_EM: Date | null;
-	/** Indica se o usuário deve alterar a senha */
+	/** Permite alterar a própria senha após confirmar a atual. */
 	ALTERA_SENHA: "SIM" | "NAO" | null;
+	/** A exclusão de pessoas vinculadas ao cliente requer autorização própria. */
+	EXCLUI_CONTATOS?: "SIM" | "NAO" | null;
 	/** Indica se o usuário pode editar contatos */
 	EDITA_CONTATOS: "SIM" | "NAO" | null;
 	/** Indica se o usuário pode visualizar compras */
